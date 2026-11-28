@@ -98,7 +98,8 @@ and its own `automated: {prune: true, selfHeal: true}` + `CreateNamespace=true`.
   any non-HTTP LoadBalancer Services can share it.
 - **Ingress**: RKE2's bundled Traefik, configured via `HelmChartConfig`,
   exposed as a LoadBalancer Service on `192.168.0.89`, host ports disabled.
-- **cert-manager**: DNS-01 solver, wildcard `*.apps.taco.moe`. Ryan has an
+- **cert-manager**: DNS-01 solver, wildcard `*.apps.pico.taco.moe` for `pico`
+  (`*.apps.taco.moe` is reserved for `guac`). Ryan has an
   existing working config from the old K3s cluster to reuse — ask him for
   it rather than designing from scratch. Issuer differs per environment:
   Let's Encrypt **staging** for `pico` (sandbox, current), **production**
@@ -120,13 +121,13 @@ and its own `automated: {prune: true, selfHeal: true}` + `CreateNamespace=true`.
   Ansible Vault into the cluster as k8s Secrets (before ESO exists to do
   it) is an **open question nobody has solved yet** — don't invent a
   mechanism silently; flag it to Ryan.
-- Network: domain `taco.moe`, apps wildcard `*.apps.taco.moe` →
+- Network: domain `taco.moe`, apps wildcard `*.apps.pico.taco.moe` →
   `192.168.0.89`, API `api.pico.taco.moe` → `192.168.0.88` (not this
   repo's concern, just for context).
 
 ## Acceptance tests this repo's content is ultimately judged against
 
-- Wildcard cert present and served by Traefik on `*.apps.taco.moe`
+- Wildcard cert present and served by Traefik on `*.apps.pico.taco.moe`
 - A non-HTTP LoadBalancer Service gets `192.168.0.89`, reachable from the
   admin network
 - Vault auto-unseals and ESO refreshes secrets after a node reboot
