@@ -4,4 +4,4 @@ metadata:
   name: apps-pool
 spec:
   blocks:
-    - cidr: "192.168.0.99/32"
+    - cidr: "192.168.0.89/32"
