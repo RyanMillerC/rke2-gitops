@@ -14,6 +14,8 @@ spec:
   # Add upstream chart repos here, with the Application that needs them.
   sourceRepos:
     - "https://github.com/RyanMillerC/rke2-gitops.git"
+    # Upstream chart for the synology-csi Application
+    - "https://github.com/SynologyOpenSource/synology-csi.git"
   destinations:
     - namespace: "*"
       server: https://kubernetes.default.svc

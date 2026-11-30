@@ -1,0 +1,34 @@
+apiVersion: argoproj.io/v1alpha1
+kind: Application
+metadata:
+  name: synology-csi
+  namespace: argocd
+  annotations:
+    argocd.argoproj.io/sync-wave: "2"
+spec:
+  project: platform
+  # Upstream chart, rendered from git. The namespace and client-info-secret
+  # are bootstrapped by Ansible.
+  source:
+    repoURL: "https://github.com/SynologyOpenSource/synology-csi.git"
+    targetRevision: v1.4.0
+    path: deploy/helm
+    helm:
+      valuesObject:
+        # The chart's own StorageClass (already Retain), with our parameters.
+        # Not the default class. No location parameter, so DSM picks the volume.
+        # StorageClass parameters are immutable once deployed.
+        storageClasses:
+          synology-iscsi-storage:
+            parameters:
+              protocol: iscsi
+              csi.storage.k8s.io/fstype: xfs
+        volumeSnapshotClasses:
+          synology-snapshotclass:
+            deletionPolicy: Retain
+  destination:
+    server: https://kubernetes.default.svc
+    namespace: synology-csi
+  syncPolicy:
+    automated: { prune: true, selfHeal: true }
+    syncOptions: [CreateNamespace=true]
