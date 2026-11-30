@@ -1,0 +1,46 @@
+# AppProjects for the child Applications. The `bootstrap` project that the root
+# Application runs in is created by Ansible (rke2-cluster).
+# Prune=false: removing this file must not delete projects still in use.
+apiVersion: argoproj.io/v1alpha1
+kind: AppProject
+metadata:
+  name: platform
+  namespace: argocd
+  annotations:
+    argocd.argoproj.io/sync-wave: "-1"
+    argocd.argoproj.io/sync-options: Prune=false
+spec:
+  description: Cluster platform components (storage, cert-manager, Vault, ESO, Traefik config)
+  # Add upstream chart repos here, with the Application that needs them.
+  sourceRepos:
+    - "https://github.com/RyanMillerC/rke2-gitops.git"
+  destinations:
+    - namespace: "*"
+      server: https://kubernetes.default.svc
+  clusterResourceWhitelist:
+    - group: "*"
+      kind: "*"
+---
+apiVersion: argoproj.io/v1alpha1
+kind: AppProject
+metadata:
+  name: apps
+  namespace: argocd
+  annotations:
+    argocd.argoproj.io/sync-wave: "-1"
+    argocd.argoproj.io/sync-options: Prune=false
+spec:
+  description: Application workloads
+  sourceRepos:
+    - "https://github.com/RyanMillerC/rke2-gitops.git"
+  destinations:
+    - namespace: "*"
+      server: https://kubernetes.default.svc
+    - namespace: "!argocd"
+      server: https://kubernetes.default.svc
+    - namespace: "!kube-system"
+      server: https://kubernetes.default.svc
+  # Namespace only, for CreateNamespace.
+  clusterResourceWhitelist:
+    - group: ""
+      kind: Namespace
