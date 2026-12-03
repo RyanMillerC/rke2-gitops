@@ -1,0 +1,39 @@
+apiVersion: argoproj.io/v1alpha1
+kind: Application
+metadata:
+  name: csi-driver-nfs
+  namespace: argocd
+  annotations:
+    argocd.argoproj.io/sync-wave: "2"
+spec:
+  project: platform
+  source:
+    repoURL: "https://raw.githubusercontent.com/kubernetes-csi/csi-driver-nfs/master/charts"
+    chart: csi-driver-nfs
+    targetRevision: 4.13.6
+    helm:
+      valuesObject:
+        controller:
+          # No NFS snapshots; the snapshot CRDs are not this chart's job here.
+          enableSnapshotter: false
+        # StorageClass parameters are immutable once deployed.
+        storageClass:
+          create: true
+          name: nfs
+          annotations:
+            storageclass.kubernetes.io/is-default-class: "true"
+          parameters:
+            server: nas.taco.moe
+            share: /volume2/rke2-pico
+            # Stable path, so a rebuilt cluster reattaches to the same data.
+            subDir: "${pvc.metadata.namespace}/${pvc.metadata.name}"
+          reclaimPolicy: Retain
+          volumeBindingMode: Immediate
+          mountOptions:
+            - nfsvers=4.1
+  destination:
+    server: https://kubernetes.default.svc
+    namespace: csi-driver-nfs
+  syncPolicy:
+    automated: { prune: true, selfHeal: true }
+    syncOptions: [CreateNamespace=true]

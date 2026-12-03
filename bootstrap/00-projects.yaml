@@ -16,6 +16,8 @@ spec:
     - "https://github.com/RyanMillerC/rke2-gitops.git"
     # Upstream chart for the synology-csi Application
     - "https://github.com/SynologyOpenSource/synology-csi.git"
+    # Upstream chart for the csi-driver-nfs Application
+    - "https://raw.githubusercontent.com/kubernetes-csi/csi-driver-nfs/master/charts"
   destinations:
     - namespace: "*"
       server: https://kubernetes.default.svc
